@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juego de Clicks - Celular</title>
+<style>
+body { font-family: Arial, sans-serif; text-align: center; margin: 0; padding: 20px; background: #0f172a; color: #e5e7eb; }
+button { padding: 15px 25px; font-size: 18px; margin: 10px; border-radius: 12px; border: none; cursor: pointer; }
+.primary { background-color: #38bdf8; color: #0f172a; }
+.secondary { background-color: #22c55e; color: #fff; }
+.pantalla { display: none; }
+.pantalla.activa { display: block; }
+.contador { font-size: 24px; margin: 10px 0; }
+</style>
+</head>
+<body>
+
+<!-- Pantalla de inicio -->
+<div id="inicio" class="pantalla activa">
+<h1>🎮 Bienvenido al juego</h1>
+<p>Elegí cómo jugar:</p>
+<button class="primary" onclick="seleccionarModo('bot')">Jugar con Bot</button>
+<button class="secondary" onclick="seleccionarModo('amigo')">Jugar con Vos</button>
+</div>
+
+<!-- Selección de nivel (solo para Bot) -->
+<div id="nivelBot" class="pantalla">
+<h2>Elegí nivel del Bot</h2>
+<button onclick="seleccionarNivel(1)">Fácil (1 tap/seg)</button>
+<button onclick="seleccionarNivel(2)">Normal (2 taps/seg)</button>
+<button onclick="seleccionarNivel(5)">Medio (5 taps/seg)</button>
+<button onclick="seleccionarNivel(7)">Difícil (7 taps/seg)</button>
+</div>
+
+<!-- Selección de personaje -->
+<div id="personajes" class="pantalla">
+<h2>Elegí tu personaje</h2>
+<button onclick="elegirPersonaje('Personaje A')">Personaje A</button>
+<button onclick="elegirPersonaje('Personaje B')">Personaje B</button>
+</div>
+
+<!-- Juego -->
+<div id="juego" class="pantalla">
+<h2 id="modoElegido"></h2>
+<p id="personajeElegido"></p>
+<div class="contador">Tiempo: <span id="tiempo">10</span>s</div>
+<div class="contador">Tus clicks: <span id="misClicks">0</span></div>
+<div class="contador">Oponente: <span id="oponenteClicks">0</span></div>
+<button id="btnJugador1" onclick="clickJugador1()">Jugador 1 Click</button>
+<button id="btnJugador2" onclick="clickJugador2()">Jugador 2 Click</button>
+</div>
+
+<!-- Resultado -->
+<div id="resultado" class="pantalla">
+<h2 id="mensajeFinal"></h2>
+<button onclick="reiniciar()">Volver a jugar</button>
+</div>
+
+<script>
+let modo = "";
+let clicksJugador1 = 0;
+let clicksJugador2 = 0;
+let tiempo = 10;
+let timerId = null;
+let botInterval = null;
+let velocidadBot = 1; // taps por segundo
+
+function mostrar(id) {
+document.querySelectorAll('.pantalla').forEach(s => s.classList.remove('activa'));
+document.getElementById(id).classList.add('activa');
+}
+
+function seleccionarModo(seleccion) {
+modo = seleccion;
+if(modo === 'bot') {
+    mostrar('nivelBot');
+} else {
+    mostrar('personajes');
+}
+}
+
+function seleccionarNivel(tapsPorSegundo){
+    velocidadBot = tapsPorSegundo;
+    mostrar('personajes');
+}
+
+function elegirPersonaje(nombre) {
+document.getElementById('modoElegido').textContent = "Modo: " + (modo === 'bot' ? "Bot" : "Amigo");
+document.getElementById('personajeElegido').textContent = "Elegiste: " + nombre;
+clicksJugador1 = 0;
+clicksJugador2 = 0;
+document.getElementById('misClicks').textContent = clicksJugador1;
+document.getElementById('oponenteClicks').textContent = clicksJugador2;
+mostrar('juego');
+
+if (modo === 'bot') {
+document.getElementById('btnJugador2').style.display = 'none';
+botInterval = setInterval(()=>{
+clicksJugador2 += 1;
+document.getElementById('oponenteClicks').textContent = clicksJugador2;
+}, 1000/velocidadBot);
+} else {
+document.getElementById('btnJugador2').style.display = 'inline-block';
+}
+
+timerId = setInterval(()=>{
+tiempo--;
+document.getElementById('tiempo').textContent = tiempo;
+if (tiempo <= 0) finalizarJuego();
+},1000);
+}
+
+function clickJugador1() {
+clicksJugador1++;
+document.getElementById('misClicks').textContent = clicksJugador1;
+}
+
+function clickJugador2() {
+if (modo === 'amigo') {
+clicksJugador2++;
+document.getElementById('oponenteClicks').textContent = clicksJugador2;
+}
+}
+
+function finalizarJuego() {
+clearInterval(timerId);
+if (botInterval) clearInterval(botInterval);
+let mensaje = "";
+if (clicksJugador1 > clicksJugador2) mensaje = "🎉 ¡Ganaste!";
+else if (clicksJugador1 < clicksJugador2) mensaje = "😢 Perdiste...";
+else mensaje = "🤝 ¡Empate!";
+document.getElementById('mensajeFinal').textContent = mensaje + " (Vos: " + clicksJugador1 + " • Rival: " + clicksJugador2 + ")";
+mostrar('resultado');
+}
+
+function reiniciar() {
+mostrar('inicio');
+tiempo = 10;
+}
+</script>
+
+</body>
+</html>
